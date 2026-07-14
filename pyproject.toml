@@ -1,0 +1,32 @@
+[tool.ruff]
+line-length = 100
+
+exclude = ["**/constants.py", "**/*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"] # Pyflakes, pycodestyle, isort, bugbear
+
+[tool.ruff.format]
+quote-style = "double"
+
+[project]
+name = "InteropPatterns"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "adbc-driver-postgresql>=1.10.0",
+    "dotenv>=0.9.9",
+    "graphdatascience>=1.20",
+    "kaleido>=1.2.0",
+    "marimo[recommended]>=0.23.3",
+    "matplotlib>=3.10.8",
+    "neo4j>=6.1.0",
+    "neo4j-viz>=1.3.0",
+    "pandas>=2.3.3",
+    "plotly>=6.7.0",
+    "polars>=1.39.3",
+    "pydantic-extra-types==2.11.1",
+    "scikit-learn>=1.8.0",
+    "seaborn>=0.13.2",
+    "sqlalchemy>=2.0.48",
+]

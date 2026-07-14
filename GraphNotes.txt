@@ -1,0 +1,57 @@
+Boa tarde,
+
+Antes demais peço desculpa pela demora, estou a regressar de viagem hoje e não consegui responder antes.
+
+Neste momento, estou a realizar a tese de mestrado (MEIC) sobre blockchain. Os meus orientadores são os professores André Vasconcelos e Miguel Correia.
+Dado que a minha pesquisa está relacionada com a Teoria de Grafos, recomendaram-me que o contactasse.
+
+Estou a analisar transacções entre vários utilizadores. Tenho 7 milhões de transacções direccionadas e cerca de 3 milhões de utilizadores numa base de dados Neo4j.
+
+Pretendo encontrar comunidades de utilizadores fazem bastantes transferências entre si para aumentar artificialmente o uso. Um dos componentes que utilizo é o amount_usd (o valor em $ de cada transação).
+
+Pergunto qual é o algoritmo mais adequado para a detecção e quais são os melhores algoritmos para avaliar o desempenho de tais algoritmos. Estou a utilizar os algoritmos do Neo4j Graph Data Science (https://neo4j.com/docs/graph-data-science/current/).
+
+Algoritmos de detecção de comunidades:
+
+Clique counting
+Conductance metric
+HDBSCAN
+K-Core Decomposition
+K-1 Coloring
+K-Means Clustering
+Label Propagation
+Leiden
+Local Clustering Coefficient
+Louvain
+Modularity metric
+Modularity Optimization
+Strongly Connected Components
+Triangle Count
+Weakly Connected Components
+Approximate Maximum k-cut
+Speaker-Listener Label Propagation
+
+Algoritmos de avaliação:
+
+Centrality: Article Rank, Articulation Points, Betweenness Centrality, Bridges, CELF, Closeness Centrality, Degree Centrality, Eigenvector Centrality, Harmonic Centrality, Page Rank, HITS
+
+Similarity: Node Similarity, K-Nearest Neighbors
+
+Neste momento estou a utilizar o Strongly Connected Components, dado que pretendo encontrar fluxos fechados, onde garante-se que o dinheiro utilizado não é perdido. É mesmo o melhor algoritmo? Ou é demasiado restritivo? Um utilizador pode ter feito uma transacção que não está na base de dados e isso pode não aparecer no SCC. Mas mesmo assim encontrei bastantes comunidades com dezenas de utilizadores.
+
+
+Estando a detectar SCCs, suponho que o grafo seja orientado. Parece-me uma boa abordagem e, depois de enumerar os SCCs, poderá ser interessante utilizar local clustering com avaliação da condutância para identificar comunidades/clusters que incluem esses SCC mas que podem não ser um SCC.
+
+Já experimentei usar o Louvain com o peso (relationshipWeightProperty) utilizado de `amount_usd` ou `log10(amount_usd+1)`, mas não encontrei nenhuma comunidade com mais de 2 nós. Usei igualmente o Louvain sem peso e o Weakly Connected Components, mas encontrei muitas comunidades com centenas de nós, que claramente não são comunidades de inflação de uso.
+
+
+Sendo o grafo orientado, e sendo o Louvain implementado para grafos não orientados como é em geral o caso, é normal que não funcione bem. Existem versões do Louvain (e de outros algoritmos dentro da mesma classe) modificados para suportar grafos orientados e/ou pesados; mas provavelmente terá de implementar ou utilizar outra ferramenta.
+
+Que algoritmos dos apresentados acima recomenda para o meu caso de uso e quais métodos são os melhores para comparar várias abordagens diferentes (tamanho médio de comunidades, valor médio total de todas as transacções por comunidade, número de relações médio de comunidade, etc...)?
+
+
+Como referi acima, dado o problema em questão, a abordagem acima de detectar SCC e utilizar local clustering (pode ser por exemplo heat kernel ranking seguido de sweeping com avaliação da conductance, em que seleccionamos o clusters correspondentes a mínimos locais da conductance) pode ser uma boa primeira abordagem. Outras alternativas podem fazer sentido, mas para isso é necessário analisar algumas propriedades do grafo.
+
+Estou a assumir que o problema é não supervisionado, ou seja, não são conhecidos nós que tenham o comportamento que se pretende identificar. Se existem nós no grafo que se sabem ter esse comportamento, pode também fazer sentido utilizar abordagens semi-supervisionadas.
+
+Mais detalhes a respeito do método que refiro acima podem ser encontrados em http://www.math.ucsd.edu/~fan/wp/pprd.pdf, em que esse método é utilizado num problema particular. Os detalhes teóricos podem ser encontrados em https://fanchung.ucsd.edu/wp/heatpnas.pdf.
